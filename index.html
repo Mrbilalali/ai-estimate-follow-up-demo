@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>AI Estimate Follow-Up Demo — Bilal Ali</title>
+<meta property="og:title" content="AI Estimate Follow-Up Demo - Interactive Demo">
+<meta property="og:description" content="Interactive demo: an estimate sits unanswered for 5 days. The AI follows up, answers the price objection — and books the job in under 90 seconds.">
+<meta property="og:url" content="https://ai-estimate-follow-up-demo-mr-bilal-alis-projects.vercel.app">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ai-estimate-follow-up-demo-mr-bilal-alis-projects.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Estimate Follow-Up Demo - Interactive Demo">
+<meta name="twitter:description" content="Interactive demo: an estimate sits unanswered for 5 days. The AI follows up, answers the price objection — and books the job in under 90 seconds.">
+<meta name="twitter:image" content="https://ai-estimate-follow-up-demo-mr-bilal-alis-projects.vercel.app/og-image.png">
+<meta name="description" content="Interactive demo: an estimate sits unanswered for 5 days. The AI follows up, answers the price objection — and books the job in under 90 seconds.">
+
+<style>
+  :root{
+    --bg:#fcfcff; --surface:#ffffff; --panel:#eef0fe; --ink:#10101e; --body:#4c4c60;
+    --line:#dddff2; --blue:#2b2bd0; --blue-dark:#2323b8; --blue-hi:#3233ef;
+    --orange:#f76707; --orange-dark:#d9480f;
+    --shadow:0 18px 45px rgba(16,16,30,.09), 0 2px 8px rgba(16,16,30,.05);
+    --shadow-sm:0 6px 20px rgba(16,16,30,.07);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important; transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--body);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:48px}
+  a{min-height:48px}
+  .wrap{max-width:1120px; margin:0 auto; padding:34px 20px 10px}
+  /* ---------- header ---------- */
+  .kicker{
+    display:inline-block; font-size:12px; font-weight:800; letter-spacing:.16em;
+    color:var(--blue); background:var(--panel); border:1px solid var(--line);
+    padding:6px 12px; border-radius:999px; margin:0 0 16px;
+  }
+  h1{color:var(--ink); font-size:clamp(30px,5.2vw,50px); line-height:1.08; letter-spacing:-.02em; margin:0 0 14px; max-width:15ch}
+  h1 .accent{color:var(--blue)}
+  .subhead{font-size:clamp(16px,2.2vw,19px); margin:0 0 18px; max-width:56ch}
+  .badge{
+    display:inline-flex; align-items:center; gap:9px; background:var(--surface);
+    border:1px solid var(--line); border-radius:999px; padding:9px 15px;
+    font-size:13.5px; font-weight:600; color:var(--ink); box-shadow:var(--shadow-sm);
+  }
+  .badge .dot{width:9px;height:9px;border-radius:50%;background:var(--orange);flex:none}
+  /* ---------- layout ---------- */
+  .grid{display:grid; grid-template-columns:1fr; gap:26px; margin-top:30px; align-items:start}
+  @media (min-width:920px){ .grid{grid-template-columns:minmax(0,1fr) 430px; gap:38px} }
+  /* ---------- estimate card ---------- */
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px}
+  .est-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap}
+  .est-head h2{color:var(--ink); font-size:19px; margin:0; letter-spacing:-.01em}
+  .est-head p{margin:3px 0 0; font-size:14px}
+  .status{
+    display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+    color:var(--orange-dark); background:#fff4ec; border:1px solid #ffd8bf;
+    padding:6px 12px; border-radius:999px; white-space:nowrap;
+  }
+  .status .dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+  .status.rescued{color:var(--blue-dark); background:var(--panel); border-color:var(--line)}
+  .status.rescued .dot{background:var(--blue)}
+  .est-rows{margin:18px 0 4px; border-top:1px solid var(--line)}
+  .est-row{display:flex; justify-content:space-between; gap:16px; padding:12px 2px; border-bottom:1px solid var(--line); font-size:15px}
+  .est-row dt{color:var(--body)} .est-row dd{margin:0; color:var(--ink); font-weight:600; text-align:right}
+  .est-row.total dd{font-size:20px; font-weight:800}
+  .est-row.total dd small{display:block; font-size:12px; font-weight:600; color:var(--body)}
+  .you-are{
+    margin-top:16px; background:var(--panel); border-radius:14px; padding:14px 16px; font-size:14.5px;
+  }
+  .you-are strong{color:var(--ink)}
+  .start-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:20px}
+  .btn-primary{
+    background:var(--blue); color:#fff; border:0; border-radius:14px;
+    padding:14px 28px; font-size:16.5px; font-weight:700; box-shadow:0 10px 24px rgba(43,43,208,.28);
+    transition:background .15s ease, transform .15s ease;
+  }
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-primary[disabled]{background:#b9baf0; box-shadow:none; cursor:default}
+  .timer{font-size:14px; font-weight:600; color:var(--body)}
+  .timer b{color:var(--ink); font-variant-numeric:tabular-nums; font-size:17px}
+  .how{margin-top:26px}
+  .how h3{color:var(--ink); font-size:15px; margin:0 0 10px}
+  .how ol{margin:0; padding-left:20px; font-size:15px}
+  .how li{margin:5px 0}
+  /* ---------- phone ---------- */
+  .phone-col{position:relative}
+  @media (min-width:920px){ .phone-col{position:sticky; top:22px} }
+  .phone{
+    background:var(--surface); border:1px solid var(--line); border-radius:34px;
+    box-shadow:var(--shadow); overflow:hidden; max-width:430px; margin:0 auto; width:100%;
+  }
+  .phone-bar{
+    background:var(--panel); border-bottom:1px solid var(--line);
+    padding:16px 18px 13px; display:flex; align-items:center; gap:12px;
+  }
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex:none; display:grid; place-items:center;
+    background:var(--blue); color:#fff; font-weight:800; font-size:15px; letter-spacing:.02em;
+  }
+  .phone-bar .who{min-width:0; flex:1}
+  .phone-bar .who strong{display:block; color:var(--ink); font-size:15.5px; line-height:1.25}
+  .phone-bar .who span{display:block; font-size:12.5px; color:var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .phone-timer{
+    flex:none; font-size:12.5px; font-weight:700; color:var(--blue-dark);
+    background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:5px 10px;
+    font-variant-numeric:tabular-nums;
+  }
+  .thread{
+    min-height:330px; max-height:520px; overflow-y:auto; padding:18px 16px 8px;
+    display:flex; flex-direction:column; gap:10px; background:var(--bg);
+    scroll-behavior:smooth;
+  }
+  .thread-empty{margin:auto; text-align:center; padding:26px 18px; font-size:14.5px; max-width:30ch}
+  .thread-empty strong{display:block; color:var(--ink); font-size:16px; margin-bottom:6px}
+  .msg{max-width:86%; padding:11px 14px; border-radius:18px; font-size:14.8px; line-height:1.5; animation:pop .25s ease both; overflow-wrap:break-word}
+  @keyframes pop{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .msg.ai{align-self:flex-start; background:var(--surface); border:1px solid var(--line); color:var(--ink); border-bottom-left-radius:6px; box-shadow:var(--shadow-sm)}
+  .msg.dana{align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:6px}
+  .msg .tag{
+    display:block; font-size:10.5px; font-weight:800; letter-spacing:.12em;
+    color:var(--orange-dark); margin-bottom:5px;
+  }
+  .msg.confirm{border-color:#ffd8bf; background:#fffaf6}
+  .breakdown{margin:9px 0 3px; border-top:1px solid var(--line)}
+  .breakdown div{display:flex; justify-content:space-between; gap:14px; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px}
+  .breakdown div span:first-child{color:var(--body)}
+  .breakdown div span:last-child{font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums}
+  .breakdown .sum span{color:var(--ink); font-weight:800}
+  .typing{
+    align-self:flex-start; background:var(--surface); border:1px solid var(--line);
+    border-radius:18px; border-bottom-left-radius:6px; padding:13px 16px;
+    display:flex; gap:5px; box-shadow:var(--shadow-sm);
+  }
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--blue-hi); animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s} .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,100%{opacity:.25; transform:translateY(0)} 50%{opacity:1; transform:translateY(-2px)}}
+  .reply-area{border-top:1px solid var(--line); padding:14px 16px 16px; background:var(--surface); min-height:74px}
+  .reply-label{font-size:12px; font-weight:800; letter-spacing:.1em; color:var(--body); margin:0 0 9px; text-transform:uppercase}
+  .chips{display:flex; flex-direction:column; gap:9px}
+  .chip{
+    text-align:left; background:var(--panel); color:var(--blue-dark);
+    border:1.5px solid var(--blue); border-radius:14px; padding:12px 16px;
+    font-size:15px; font-weight:700; line-height:1.35; transition:background .15s ease, color .15s ease;
+  }
+  .chip small{display:block; font-weight:600; font-size:13px; color:var(--body); margin-top:2px}
+  .chip:hover{background:var(--blue); color:#fff}
+  .chip:hover small{color:#dcdcff}
+  .reply-idle{font-size:14px; margin:4px 0; color:var(--body)}
+  /* ---------- outcome ---------- */
+  .outcome{margin-top:30px; display:none}
+  .outcome.show{display:block; animation:pop .35s ease both}
+  .outcome-card{background:var(--surface); border:1.5px solid var(--blue); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px 24px}
+  .outcome-card h2{color:var(--ink); font-size:clamp(22px,3.6vw,30px); margin:0 0 6px; letter-spacing:-.015em}
+  .outcome-card .lede{margin:0 0 18px; font-size:16px; max-width:62ch}
+  .facts{display:grid; grid-template-columns:1fr; gap:12px; margin:0 0 20px}
+  @media (min-width:640px){ .facts{grid-template-columns:repeat(3,1fr)} }
+  .fact{background:var(--panel); border-radius:14px; padding:14px 16px}
+  .fact span{display:block; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--body); margin-bottom:4px}
+  .fact strong{color:var(--ink); font-size:16.5px; line-height:1.35}
+  .did h3{color:var(--ink); font-size:15px; margin:0 0 9px}
+  .did ul{margin:0; padding:0; list-style:none}
+  .did li{display:flex; gap:10px; padding:6px 0; font-size:15px; align-items:flex-start}
+  .did li svg{flex:none; margin-top:3px}
+  .cta-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:22px}
+  .btn-cta{
+    display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+    background:var(--orange); color:#fff; border-radius:14px; padding:15px 30px;
+    font-size:17px; font-weight:800; box-shadow:0 10px 24px rgba(247,103,7,.32);
+    transition:background .15s ease;
+  }
+  .btn-cta:hover{background:var(--orange-dark)}
+  .btn-ghost{
+    background:var(--surface); color:var(--blue-dark); border:1.5px solid var(--line);
+    border-radius:14px; padding:13px 22px; font-size:15.5px; font-weight:700;
+  }
+  .btn-ghost:hover{border-color:var(--blue)}
+  .btn-book-anyway{
+    background:var(--blue); color:#fff; border:0; border-radius:14px;
+    padding:13px 24px; font-size:15.5px; font-weight:700;
+  }
+  .btn-book-anyway:hover{background:var(--blue-dark)}
+  footer{max-width:1120px; margin:38px auto 0; padding:22px 20px 34px; border-top:1px solid var(--line); font-size:13.5px; text-align:center}
+  footer strong{color:var(--ink)}
+  footer p{margin:5px 0 0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">INTERACTIVE DEMO</p>
+    <h1>An $8,400 estimate has sat unanswered for <span class="accent">5 days.</span></h1>
+    <p class="subhead">Watch an AI follow-up rescue it before it goes cold — you play the homeowner, and every reply is your call.</p>
+    <span class="badge"><span class="dot" aria-hidden="true"></span>Scripted simulation. No real messages, calls, or bookings.</span>
+  </header>
+
+  <div class="grid">
+    <div>
+      <section class="card" aria-label="Estimate summary">
+        <div class="est-head">
+          <div>
+            <h2>Summit Roofing Co. <span style="font-weight:600;color:var(--body);font-size:14px">(fictional)</span></h2>
+            <p>Estimate #2318 &middot; sent to Dana Whitfield 5 days ago</p>
+          </div>
+          <span class="status" id="estStatus"><span class="dot" aria-hidden="true"></span>No reply yet</span>
+        </div>
+        <dl class="est-rows">
+          <div class="est-row"><dt>Scope</dt><dd>Roof repair + gutter replacement</dd></div>
+          <div class="est-row"><dt>Sent</dt><dd>5 days ago</dd></div>
+          <div class="est-row"><dt>Homeowner</dt><dd>Dana Whitfield (fictional)</dd></div>
+          <div class="est-row total"><dt>Total</dt><dd>$8,400<small>illustrative figure</small></dd></div>
+        </dl>
+        <div class="you-are">
+          <strong>You are Dana.</strong> The estimate landed 5 days ago and you never replied — the most common way good jobs quietly die. Press start and see what a polite, well-timed AI follow-up does about it.
+        </div>
+        <div class="start-row">
+          <button class="btn-primary" id="startBtn" type="button">Start the demo</button>
+          <span class="timer" aria-live="off">Demo timer <b id="timerMain">0:00</b></span>
+        </div>
+      </section>
+
+      <section class="how" aria-label="How the demo works">
+        <h3>How it runs</h3>
+        <ol>
+          <li>The AI sends one polite follow-up text on day 5.</li>
+          <li>You reply as Dana — price, timing, or ready to book.</li>
+          <li>The AI answers the objection and books the job, or protects the estimate if you need time.</li>
+        </ol>
+      </section>
+    </div>
+
+    <div class="phone-col" id="phoneCol">
+      <div class="phone" aria-label="Simulated text message thread">
+        <div class="phone-bar">
+          <div class="avatar" aria-hidden="true">SR</div>
+          <div class="who">
+            <strong>Summit Roofing Co.</strong>
+            <span>(555) 014-2318 &middot; simulated SMS thread</span>
+          </div>
+          <span class="phone-timer" id="timerPhone" aria-hidden="true">0:00</span>
+        </div>
+        <div class="thread" id="thread" aria-live="polite">
+          <div class="thread-empty" id="threadEmpty">
+            <strong>Nothing here yet — that is the problem.</strong>
+            Five days of silence since the estimate was sent. Start the demo to see the follow-up arrive.
+          </div>
+        </div>
+        <div class="reply-area">
+          <p class="reply-label" id="replyLabel" hidden>Reply as Dana</p>
+          <div class="chips" id="chips"></div>
+          <p class="reply-idle" id="replyIdle">Your reply options will appear here once the follow-up arrives.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="outcome" id="outcome" aria-live="polite"></section>
+</div>
+
+<footer>
+  <strong>Bilal Ali | AI Automation Expert</strong>
+  <p>Scripted simulation with a fictional business and homeowner. No real messages, calls, or bookings take place, and no data is collected. All figures are illustrative.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var thread = document.getElementById("thread");
+  var chipsEl = document.getElementById("chips");
+  var replyLabel = document.getElementById("replyLabel");
+  var replyIdle = document.getElementById("replyIdle");
+  var startBtn = document.getElementById("startBtn");
+  var outcomeEl = document.getElementById("outcome");
+  var estStatus = document.getElementById("estStatus");
+  var timerMain = document.getElementById("timerMain");
+  var timerPhone = document.getElementById("timerPhone");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var elapsed = 0;          // whole seconds, counted by interval ticks
+  var timerId = null;
+  var timeouts = [];
+  var state = null;
+
+  function freshState(){
+    return { scope:null, scopePrice:null, slot:null, branch:null,
+             answeredPrice:false, offeredSmaller:false, heldFor:null, finished:false };
+  }
+  state = freshState();
+
+  function fmt(s){
+    var m = Math.floor(s/60), r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function renderTimer(){
+    timerMain.textContent = fmt(elapsed);
+    timerPhone.textContent = fmt(elapsed);
+  }
+  function startTimer(){
+    if (timerId !== null) return;
+    timerId = setInterval(function(){ elapsed += 1; renderTimer(); }, 1000);
+  }
+  function stopTimer(){
+    if (timerId !== null){ clearInterval(timerId); timerId = null; }
+  }
+  function later(fn, ms){
+    var id = setTimeout(fn, reduced ? Math.min(ms, 120) : ms);
+    timeouts.push(id);
+    return id;
+  }
+  function clearTimers(){
+    timeouts.forEach(function(id){ clearTimeout(id); });
+    timeouts = [];
+  }
+  function scrollThread(){
+    thread.scrollTop = thread.scrollHeight;
+  }
+  function scrollToEl(el){
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }
+
+  function addMsg(side, html, extraClass){
+    var empty = document.getElementById("threadEmpty");
+    if (empty) empty.remove();
+    var d = document.createElement("div");
+    d.className = "msg " + side + (extraClass ? " " + extraClass : "");
+    d.innerHTML = html;
+    thread.appendChild(d);
+    scrollThread();
+    return d;
+  }
+  function showTyping(){
+    var t = document.createElement("div");
+    t.className = "typing";
+    t.id = "typing";
+    t.setAttribute("aria-label", "Summit Roofing Co. is typing");
+    t.innerHTML = "<i></i><i></i><i></i>";
+    thread.appendChild(t);
+    scrollThread();
+  }
+  function hideTyping(){
+    var t = document.getElementById("typing");
+    if (t) t.remove();
+  }
+  /* AI speaks: typing indicator, then the message, then optional next step */
+  function aiSay(html, next, extraClass){
+    showTyping();
+    later(function(){
+      hideTyping();
+      addMsg("ai", html, extraClass);
+      if (next) later(next, 350);
+    }, 950);
+  }
+  function showChips(options, label){
+    chipsEl.innerHTML = "";
+    replyIdle.hidden = true;
+    replyLabel.hidden = false;
+    replyLabel.textContent = label || "Reply as Dana";
+    options.forEach(function(opt){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.innerHTML = opt.label + (opt.sub ? "<small>" + opt.sub + "</small>" : "");
+      b.addEventListener("click", function(){
+        clearChips();
+        addMsg("dana", opt.danaText || opt.label);
+        opt.onPick();
+      });
+      chipsEl.appendChild(b);
+    });
+  }
+  function clearChips(){
+    chipsEl.innerHTML = "";
+    replyLabel.hidden = true;
+    replyIdle.hidden = false;
+    replyIdle.textContent = "Summit Roofing Co. is replying…";
+  }
+
+  /* ---------------- flow ---------------- */
+  function startDemo(){
+    resetDemo(true);
+    startBtn.disabled = true;
+    startBtn.textContent = "Demo running";
+    startTimer();
+    if (window.innerWidth < 920) scrollToEl(document.getElementById("phoneCol"));
+    aiSay(
+      "Hi Dana, this is Summit Roofing Co. following up on Estimate #2318 — the roof repair and gutter replacement we sent 5 days ago ($8,400). No pressure at all, but I did not want it to slip through the cracks. What is holding you back?",
+      function(){
+        showChips([
+          { label:"The price is higher than I expected", onPick:priceBranch },
+          { label:"I need more time", onPick:timeBranch },
+          { label:"I am ready to book", onPick:readyBranch }
+        ]);
+      }
+    );
+  }
+
+  function priceBranch(){
+    state.branch = "price";
+    state.answeredPrice = true;
+    state.offeredSmaller = true;
+    aiSay(
+      "That is completely fair — let me show you exactly where the $8,400 goes, so there are no surprises:" +
+      '<div class="breakdown">' +
+        "<div><span>Materials (shingles, underlayment, gutters)</span><span>$3,650</span></div>" +
+        "<div><span>Labor (roof repair + gutter crew)</span><span>$3,900</span></div>" +
+        "<div><span>Warranty and debris disposal</span><span>$850</span></div>" +
+        '<div class="sum"><span>Total — Estimate #2318</span><span>$8,400</span></div>' +
+      "</div>" +
+      "All figures are illustrative. And if the full job is too much right now, we can start with the roof repair only and do the gutters later — the leak gets fixed first, which is the urgent part. Which suits you?",
+      function(){
+        showChips([
+          { label:"Start with the repair only",
+            sub:"$5,900 illustrative — gutters later, when it suits you",
+            danaText:"Start with the repair only",
+            onPick:function(){ pickScope("Roof repair only", "$5,900 illustrative"); } },
+          { label:"Book the full job",
+            sub:"Roof repair + gutter replacement — $8,400 illustrative",
+            danaText:"Book the full job",
+            onPick:function(){ pickScope("Roof repair + gutter replacement", "$8,400 illustrative"); } }
+        ]);
+      }
+    );
+  }
+
+  function timeBranch(){
+    state.branch = "time";
+    aiSay(
+      "No problem at all, Dana. Would it help if I held your estimate price and a crew slot for you, so nothing changes while you decide? No deposit, no obligation — just a note on our side and one gentle reminder when the time is up.",
+      function(){
+        showChips([
+          { label:"Hold it for 2 weeks", onPick:function(){ protectEstimate("2 weeks"); } },
+          { label:"Remind me next month", onPick:function(){ protectEstimate("next month"); } }
+        ]);
+      }
+    );
+  }
+
+  function readyBranch(){
+    state.branch = "ready";
+    pickScope("Roof repair + gutter replacement", "$8,400 illustrative",
+      "Great news, Dana — glad the estimate works for you. Let us lock in a start time for the full job (roof repair + gutter replacement, $8,400 illustrative). Which of these suits you?");
+  }
+
+  function pickScope(scope, price, introHtml){
+    state.scope = scope;
+    state.scopePrice = price;
+    var intro = introHtml ||
+      ("Perfect — " + scope.toLowerCase() + " it is (" + price + "). Which start time works best for you?");
+    aiSay(intro, function(){
+      showChips([
+        { label:"Thursday 9:00 AM", danaText:"Thursday 9:00 AM works", onPick:function(){ bookSlot("Thursday 9:00 AM"); } },
+        { label:"Friday 1:00 PM", danaText:"Friday 1:00 PM works", onPick:function(){ bookSlot("Friday 1:00 PM"); } },
+        { label:"Monday 8:30 AM", danaText:"Monday 8:30 AM works", onPick:function(){ bookSlot("Monday 8:30 AM"); } }
+      ], "Pick a start slot");
+    });
+  }
+
+  function bookSlot(slot){
+    state.slot = slot;
+    aiSay(
+      '<span class="tag">SIMULATED CONFIRMATION TEXT</span>' +
+      "You are booked in, Dana. " + state.scope + " (" + state.scopePrice + "), starting " + slot +
+      ". We will text you the day before to confirm arrival. Reply here any time if anything changes. — Summit Roofing Co. (555) 014-2318",
+      function(){ later(showBookedOutcome, 650); },
+      "confirm"
+    );
+  }
+
+  function protectEstimate(heldFor){
+    state.heldFor = heldFor;
+    var when = heldFor === "2 weeks" ? "for the next 2 weeks" : "until next month";
+    aiSay(
+      "Done, Dana. Your $8,400 estimate price and a crew slot are held " + when +
+      ", and I will send one friendly reminder before the hold expires. No pressure in the meantime — and if you decide sooner, just reply here.",
+      function(){ later(showProtectedOutcome, 650); }
+    );
+  }
+
+  /* ---------------- outcomes ---------------- */
+  function checkSvg(){
+    return '<svg width="17" height="17" viewBox="0 0 17 17" aria-hidden="true">' +
+      '<circle cx="8.5" cy="8.5" r="8" fill="#eef0fe" stroke="#2b2bd0" stroke-width="1.4"/>' +
+      '<path d="M5.2 8.8l2.2 2.2 4.4-4.8" fill="none" stroke="#2b2bd0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function didList(items){
+    return '<div class="did"><h3>What the AI did</h3><ul>' +
+      items.map(function(i){ return "<li>" + checkSvg() + "<span>" + i + "</span></li>"; }).join("") +
+      "</ul></div>";
+  }
+  function ctaRow(){
+    return '<div class="cta-row">' +
+      '<a class="btn-cta" href="https://cal.com/mrbilalali/discovery-call" target="_blank" rel="noopener">Book a discovery call</a>' +
+      '<button class="btn-ghost" type="button" id="tryAgainBtn">Try a different reply</button>' +
+      '<button class="btn-ghost" type="button" id="startOverBtn">Start over</button>' +
+      "</div>";
+  }
+  function wireOutcomeButtons(){
+    var again = document.getElementById("tryAgainBtn");
+    var over = document.getElementById("startOverBtn");
+    if (again) again.addEventListener("click", startDemo);
+    if (over) over.addEventListener("click", function(){ resetDemo(false); window.scrollTo({top:0, behavior: reduced ? "auto" : "smooth"}); });
+  }
+  function finishCommon(statusText){
+    stopTimer();
+    state.finished = true;
+    estStatus.className = "status rescued";
+    estStatus.innerHTML = '<span class="dot" aria-hidden="true"></span>' + statusText;
+    replyIdle.textContent = "Demo complete. Start over any time to try another reply.";
+    startBtn.disabled = false;
+    startBtn.textContent = "Start the demo";
+  }
+
+  function showBookedOutcome(){
+    finishCommon("Job booked");
+    var did = ["Followed up on day 5, before the estimate went cold"];
+    if (state.answeredPrice) did.push("Answered the price objection with a transparent breakdown");
+    if (state.offeredSmaller) did.push("Offered a smaller first step instead of losing the job");
+    if (state.heldFor) did.push("Held the price and crew slot while Dana decided — then booked when she was ready");
+    did.push("Booked the start slot: " + state.slot);
+    did.push("Sent a confirmation text so Dana knows exactly what happens next");
+    outcomeEl.innerHTML =
+      '<div class="outcome-card">' +
+        "<h2>Job booked — estimate rescued</h2>" +
+        '<p class="lede">Five days of silence turned into a booked job, without a single phone call from the office. In a real deployment this runs automatically on every unsold estimate.</p>' +
+        '<div class="facts">' +
+          '<div class="fact"><span>Scope booked</span><strong>' + state.scope + "<br>" + state.scopePrice + "</strong></div>" +
+          '<div class="fact"><span>Start slot</span><strong>' + state.slot + "</strong></div>" +
+          '<div class="fact"><span>Demo time</span><strong>' + elapsed + " seconds</strong></div>" +
+        "</div>" +
+        didList(did) +
+        ctaRow() +
+      "</div>";
+    outcomeEl.classList.add("show");
+    wireOutcomeButtons();
+    scrollToEl(outcomeEl);
+  }
+
+  function showProtectedOutcome(){
+    finishCommon("Estimate protected");
+    var holdText = state.heldFor === "2 weeks" ? "Held for 2 weeks" : "Reminder next month";
+    var did = [
+      "Followed up on day 5, before the estimate went cold",
+      "Heard \"I need more time\" without pushing back",
+      "Held the estimate price and a crew slot (" + holdText.toLowerCase() + ")",
+      "Scheduled one gentle follow-up — no pressure, no spam"
+    ];
+    outcomeEl.innerHTML =
+      '<div class="outcome-card">' +
+        "<h2>Estimate protected — no pressure</h2>" +
+        '<p class="lede">Dana is not ready yet, and that is fine. Instead of going cold, the estimate is held at $8,400 (illustrative) with a follow-up scheduled — so Summit Roofing Co. is still first in line when she decides.</p>' +
+        '<div class="facts">' +
+          '<div class="fact"><span>Estimate #2318</span><strong>$8,400 held<br>illustrative</strong></div>' +
+          '<div class="fact"><span>Follow-up</span><strong>' + holdText + "</strong></div>" +
+          '<div class="fact"><span>Demo time</span><strong>' + elapsed + " seconds</strong></div>" +
+        "</div>" +
+        didList(did) +
+        '<div class="cta-row"><button class="btn-book-anyway" type="button" id="bookAnywayBtn">Actually, book now anyway</button></div>' +
+        ctaRow() +
+      "</div>";
+    outcomeEl.classList.add("show");
+    wireOutcomeButtons();
+    document.getElementById("bookAnywayBtn").addEventListener("click", function(){
+      outcomeEl.classList.remove("show");
+      outcomeEl.innerHTML = "";
+      startTimer();   /* resume counting from where the protected outcome stopped */
+      addMsg("dana", "Actually, let us just book it now.");
+      pickScope("Roof repair + gutter replacement", "$8,400 illustrative",
+        "Wonderful — consider the hold converted to a booking, Dana. Which start time works best for the full job?");
+      if (window.innerWidth < 920) scrollToEl(document.getElementById("phoneCol"));
+    });
+    scrollToEl(outcomeEl);
+  }
+
+  /* ---------------- reset ---------------- */
+  function resetDemo(keepRunning){
+    clearTimers();
+    stopTimer();
+    elapsed = 0;
+    renderTimer();
+    state = freshState();
+    thread.innerHTML =
+      '<div class="thread-empty" id="threadEmpty">' +
+      "<strong>Nothing here yet — that is the problem.</strong>" +
+      "Five days of silence since the estimate was sent. Start the demo to see the follow-up arrive.</div>";
+    chipsEl.innerHTML = "";
+    replyLabel.hidden = true;
+    replyIdle.hidden = false;
+    replyIdle.textContent = "Your reply options will appear here once the follow-up arrives.";
+    outcomeEl.classList.remove("show");
+    outcomeEl.innerHTML = "";
+    estStatus.className = "status";
+    estStatus.innerHTML = '<span class="dot" aria-hidden="true"></span>No reply yet';
+    if (!keepRunning){
+      startBtn.disabled = false;
+      startBtn.textContent = "Start the demo";
+    }
+  }
+
+  startBtn.addEventListener("click", startDemo);
+  renderTimer();
+})();
+</script>
+</body>
+</html>
